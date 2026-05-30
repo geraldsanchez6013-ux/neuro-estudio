@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro Studio - Estimulador Binaural Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabler-icons@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.2), rgba(0, 255, 136, 0.1));
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            border-radius: 16px;
+            padding: 40px 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 170, 255, 0.1);
+            position: relative;
+        }
+        .donate-btn-header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .donate-btn-header:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        }
+        .donate-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        .donate-modal.open {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .donate-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        .donate-content h2 {
+            color: #fff;
+            margin-bottom: 12px;
+            font-size: 24px;
+        }
+        .donate-content p {
+            color: #aaa;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .donate-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .donate-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .donate-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 170, 255, 0.5);
+        }
+        .donate-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .donate-name {
+            color: #00aaff;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .close-donate {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .close-donate:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ddd;
+        }
+        h1 {
+            font-size: 42px;
+            margin-bottom: 12px;
+            color: #fff;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00aaff 0%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+        .subtitle {
+            color: #a8d5ff;
+            font-size: 16px;
+            font-weight: 400;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .tab-btn:hover {
+            color: #aaa;
+        }
+        .tab-btn.active {
+            color: #00ff88;
+            border-bottom-color: #00ff88;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        @media (max-width: 900px) {
+            .content { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+        }
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .card h3 {
+            font-size: 15px;
+            color: #00ff88;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .metric-card {
+            background: rgba(0, 170, 255, 0.1);
+            border: 1px solid rgba(0, 170, 255, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #00ff88;
+            font-family: monospace;
+        }
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: #00ff88;
+            text-align: center;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        .canvas-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            min-height: 250px;
+        }
+        canvas {
+            width: 100%;
+            height: 200px;
+        }
+        .presets {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .preset-btn {
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .preset-btn.active {
+            background: rgba(0, 170, 255, 0.2);
+            border-color: rgba(0, 170, 255, 0.5);
+            color: #00aaff;
+        }
+        .preset-freq {
+            font-size: 12px;
+            color: #666;
+            font-family: monospace;
+        }
+        .preset-btn.active .preset-freq {
+            color: #00aaff;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .control-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        input[type="range"] {
+            flex: 1;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(to right, #00aaff, #00ff88);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #00ff88;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #00ff88;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+        }
+        .control-value {
+            min-width: 55px;
+            text-align: right;
+            font-family: 'Monaco', monospace;
+            font-size: 13px;
+            color: #00ff88;
+            font-weight: 500;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            border-radius: 6px;
+            color: #00ff88;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        button.action-btn {
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1.5px solid;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        #playBtn {
+            background: linear-gradient(135deg, #00aaff, #0056b3);
+            color: white;
+            border-color: #00d4ff;
+            grid-column: span 2;
+            font-size: 15px;
+            padding: 14px;
+        }
+        #playBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 170, 255, 0.4);
+            border-color: #00ff88;
+        }
+        #playBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #aaa;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            color: #ddd;
+        }
+        .status {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-top: 12px;
+            height: 20px;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        .status.active {
+            color: #00ff88;
+        }
+        .indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            margin-right: 6px;
+            transition: all 0.3s;
+        }
+        .status.active .indicator {
+            background: #00ff88;
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .wave-info {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .wave-info:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .wave-info.selected {
+            background: rgba(0, 170, 255, 0.15);
+            border-color: rgba(0, 170, 255, 0.5);
+        }
+        .wave-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .wave-range {
+            font-size: 11px;
+            color: #888;
+            font-family: monospace;
+        }
+        .wave-desc {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 12px;
+            line-height: 1.4;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .sound-library {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .sound-btn {
+            padding: 14px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 170, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .sound-btn.active {
+            background: rgba(0, 170, 255, 0.2);
+            border-color: rgba(0, 170, 255, 0.6);
+            color: #00aaff;
+        }
+        .sound-icon {
+            font-size: 20px;
+        }
+        .sound-name {
+            font-size: 12px;
+            text-align: center;
+        }
+        .volume-control {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .volume-control label {
+            font-size: 12px;
+            color: #aaa;
+            white-space: nowrap;
+        }
+        .volume-control input[type="range"] {
+            flex: 1;
+            height: 3px;
+        }
+        .volume-value {
+            font-size: 12px;
+            color: #00ff88;
+            min-width: 30px;
+            text-align: right;
+        }
+        .description {
+            background: rgba(0, 170, 255, 0.08);
+            border: 1px solid rgba(0, 170, 255, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 24px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #a8d5ff;
+        }
+        .warning {
+            background: rgba(255, 193, 7, 0.08);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: #ffc107;
+            line-height: 1.4;
+        }
+        .session-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .session-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        .session-info {
+            flex: 1;
+        }
+        .session-name {
+            color: #fff;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .session-time {
+            color: #666;
+            font-size: 11px;
+        }
+        .session-duration {
+            color: #00ff88;
+            font-weight: 600;
+            font-family: monospace;
+        }
+        .delete-btn {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+        .delete-btn:hover {
+            background: rgba(255, 107, 107, 0.3);
+        }
+        .settings-group {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .settings-group h3 {
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            cursor: pointer;
+        }
+        .checkbox-group label {
+            font-size: 13px;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .science-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .science-section h4 {
+            color: #00ff88;
+            font-size: 13px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .science-text {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+        .science-text strong {
+            color: #00aaff;
+        }
+        .study-box {
+            background: rgba(0, 255, 136, 0.08);
+            border-left: 3px solid #00ff88;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        .study-title {
+            color: #00ff88;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .reference {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+            font-style: italic;
+        }
+        .benefits-list {
+            list-style: none;
+            margin: 8px 0;
+        }
+        .benefits-list li {
+            font-size: 12px;
+            color: #aaa;
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+        .benefits-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #00ff88;
+            font-weight: 600;
+        }
+        .cautions-list {
+            list-style: none;
+            margin: 8px 0;
+        }
+        .cautions-list li {
+            font-size: 12px;
+            color: #ffc107;
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+        .cautions-list li:before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+        }
+        .faq-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .faq-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .faq-question {
+            color: #00aaff;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .faq-answer {
+            display: none;
+            font-size: 12px;
+            color: #aaa;
+            line-height: 1.6;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <button class="donate-btn-header" onclick="openDonateModal()">❤️ Apoyar Proyecto</button>
+            <h1>🧠 Neuro Studio</h1>
+            <p class="subtitle">Estimulación binaural basada en ciencia para concentración, relajación y sueño</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('main')">Reproductor</button>
+            <button class="tab-btn" onclick="switchTab('sounds')">Sonidos</button>
+            <button class="tab-btn" onclick="switchTab('sessions')">Sesiones</button>
+            <button class="tab-btn" onclick="switchTab('science')">Ciencia</button>
+            <button class="tab-btn" onclick="switchTab('settings')">Configuración</button>
+            <button class="tab-btn" onclick="switchTab('legal')">Privacidad & Términos</button>
+        </div>
+
+        <div id="main" class="tab-content active">
+            <div class="content">
+                <div class="card">
+                    <h2>Selecciona tu Onda</h2>
+                    <div class="info-grid" id="waveGrid"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Presets Rápidos</h2>
+                    <div class="presets" id="presetsContainer"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Temporizador</h2>
+                <div class="grid-2">
+                    <div class="metric-card">
+                        <div class="metric-label">Duración (min)</div>
+                        <input type="number" id="timerInput" min="1" max="300" value="20">
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Tiempo Restante</div>
+                        <div class="metric-value" id="timeDisplay">20:00</div>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="waveVisualizer"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Ajustes Avanzados</h2>
+                <div class="controls">
+                    <div class="control-group">
+                        <span class="control-label">Volumen Binaural</span>
+                        <div class="control-row">
+                            <input type="range" id="volumeSlider" min="0" max="100" value="25">
+                            <span class="control-value"><span id="volumeValue">25</span>%</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <span class="control-label">Frecuencia Base (Hz)</span>
+                        <div class="control-row">
+                            <input type="range" id="freqLeftSlider" min="100" max="1000" value="440">
+                            <span class="control-value"><span id="freqLeftValue">440</span> Hz</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <span class="control-label">Diferencia Binaural (Hz)</span>
+                        <div class="control-row">
+                            <input type="range" id="binauralDiffSlider" min="0.5" max="50" step="0.5" value="14">
+                            <span class="control-value"><span id="binauralDiffValue">14</span> Hz</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="playBtn" class="action-btn">▶ Iniciar</button>
+                        <button id="resetBtn" class="action-btn btn-secondary">↻ Reiniciar</button>
+                    </div>
+
+                    <div class="status" id="status">
+                        <span class="indicator"></span> Listo
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sounds" class="tab-content">
+            <div class="card">
+                <h2>🎵 Sonidos Relajantes Ambientales</h2>
+                <div class="sound-library" id="soundLibrary"></div>
+                <div class="volume-control">
+                    <label>Volumen Sonido:</label>
+                    <input type="range" id="soundVolumeSlider" min="0" max="100" value="40">
+                    <span class="volume-value"><span id="soundVolumeValue">40</span>%</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="sessions" class="tab-content">
+            <div class="card">
+                <h2>📊 Historial de Sesiones</h2>
+                <div class="grid-2" style="margin-bottom: 20px;">
+                    <div class="metric-card">
+                        <div class="metric-label">Sesiones Completadas</div>
+                        <div class="metric-value" id="sessionsCount">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Tiempo Total (horas)</div>
+                        <div class="metric-value" id="totalHours">0</div>
+                    </div>
+                </div>
+                <div class="session-list" id="sessionsList">
+                    <p style="color: #666; text-align: center; padding: 20px;">No hay sesiones registradas aún</p>
+                </div>
+                <button id="clearHistoryBtn" class="action-btn btn-secondary" style="width: 100%; margin-top: 12px;">Borrar Historial</button>
+            </div>
+        </div>
+
+        <div id="science" class="tab-content">
+            <div class="card">
+                <h2>🔬 Fundamentos Científicos</h2>
+                
+                <div class="science-section">
+                    <h4>¿Qué son las Ondas Binaurales?</h4>
+                    <div class="science-text">
+                        Las <strong>ondas binaurales</strong> son un fenómeno acústico que ocurre cuando el cerebro procesa dos frecuencias ligeramente diferentes (una en cada oído). El cerebro genera una tercera frecuencia, llamada "onda fantasma" o "frecuencia binaural", cuya frecuencia es la diferencia matemática entre las dos frecuencias originales.
+                    </div>
+                    <div class="study-box">
+                        <div class="study-title">Ejemplo</div>
+                        Si escuchas 440 Hz en el oído izquierdo y 454 Hz en el oído derecho, tu cerebro genera una onda binaural de 14 Hz (454 - 440 = 14).
+                    </div>
+                </div>
+
+                <div class="science-section">
+                    <h4>Mecanismo Neurológico</h4>
+                    <div class="science-text">
+                        El procesamiento de ondas binaurales involucra principalmente el <strong>núcleo coclear ventral</strong> y el <strong>lemnisco medial</strong> del tronco cerebral. Esta estimulación afecta la actividad oscilatoria de las ondas cerebrales, influyendo en estados de conciencia y procesamiento neural.
+                    </div>
+                    <ul class="benefits-list">
+                        <li>Sincronización neural a frecuencias específicas</li>
+                        <li>Modulación del flujo sanguíneo cerebral</li>
+                        <li>Alteración de patrones de onda cerebral (EEG)</li>
+                        <li>Influencia en neurotransmisores (serotonina, melatonina)</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>Investigación Científica Clave</h4>
+                    <div class="study-box">
+                        <div class="study-title">Estudio de Oster (1973)</div>
+                        <div class="science-text">Gerald Oster demostró que el cerebro puede percibir diferencias de frecuencia tan pequeñas como 1 Hz, estableciendo la base científica para la estimulación binaural.</div>
+                        <div class="reference">Oster, G. (1973). "Auditory beats in the brain". Scientific American</div>
+                    </div>
+                    <div class="study-box">
+                        <div class="study-title">Estudio de Wierwille et al. (2003)</div>
+                        <div class="science-text">Investigó el efecto de ondas binaurales theta (5 Hz) en ansiedad y relajación, encontrando reducción significativa en niveles de ansiedad.</div>
+                        <div class="reference">Wierwille et al. (2003). "The Effects of Binaural Beats on Anxiety and Relaxation"</div>
+                    </div>
+                    <div class="study-box">
+                        <div class="study-title">Estudio de Colzato et al. (2015)</div>
+                        <div class="science-text">Demostró que ondas alfa (10 Hz) mejoran la creatividad y el pensamiento divergente comparado con grupo control.</div>
+                        <div class="reference">Colzato et al. (2015). "Neuroscience & Biobehavioral Reviews" Vol. 51</div>
+                    </div>
+                </div>
+
+                <div class="science-section">
+                    <h4>Ondas Cerebrales y Rango de Aplicación</h4>
+                    <div style="font-size: 12px; line-height: 1.8; color: #aaa;">
+                        <strong style="color: #00ff88;">Delta (0.5-4 Hz):</strong> Sueño profundo NREM 3, reparación física<br>
+                        <strong style="color: #00ff88;">Theta (4-8 Hz):</strong> Meditación profunda, REM, acceso subconsciente<br>
+                        <strong style="color: #00ff88;">Alfa (8-13 Hz):</strong> Relajación alerta, imaginería mental<br>
+                        <strong style="color: #00ff88;">Beta (13-32 Hz):</strong> Pensamiento lógico, concentración<br>
+                        <strong style="color: #00ff88;">Gamma (32-100 Hz):</strong> Cognición de orden superior, integración sensorial
+                    </div>
+                </div>
+
+                <div class="science-section">
+                    <h4>Limitaciones y Consideraciones</h4>
+                    <ul class="cautions-list">
+                        <li>Los efectos varían significativamente entre individuos</li>
+                        <li>La investigación aún está en desarrollo; no es una cura médica</li>
+                        <li>Requiere audición normal en ambos oídos</li>
+                        <li>No reemplaza tratamiento médico o psicológico profesional</li>
+                        <li>Evitar si tienes historial de epilepsia fotosensible</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>❓ Preguntas Frecuentes</h2>
+                <div id="faqContainer"></div>
+            </div>
+        </div>
+
+        <div id="legal" class="tab-content">
+            <div class="card">
+                <h2>📋 Política de Privacidad</h2>
+                
+                <div class="science-section">
+                    <h4>1. Información que Recopilamos</h4>
+                    <div class="science-text">
+                        <strong>Neuro Studio NO recopila, almacena ni transmite información personal.</strong> Tu privacidad es fundamental para nosotros.
+                    </div>
+                    <ul class="benefits-list">
+                        <li>No usamos cookies de rastreo</li>
+                        <li>No recopilamos datos de navegación</li>
+                        <li>No accedemos a tu ubicación</li>
+                        <li>No compartimos datos con terceros</li>
+                        <li>No instalamos software de seguimiento</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>2. Datos Locales (localStorage)</h4>
+                    <div class="science-text">
+                        Los únicos datos almacenados están en tu dispositivo, en la memoria local de tu navegador:
+                    </div>
+                    <ul class="benefits-list">
+                        <li><strong>Historial de sesiones:</strong> Duración, tipo de onda, fecha (solo en tu dispositivo)</li>
+                        <li><strong>Configuración:</strong> Preferencias de volumen, notificaciones, desvanecimiento</li>
+                        <li><strong>Privacidad:</strong> Solo tú y tu navegador pueden acceder a estos datos</li>
+                        <li><strong>Eliminación:</strong> Puedes borrar todo desde la pestaña Sesiones</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>3. Audio Web API</h4>
+                    <div class="science-text">
+                        Neuro Studio usa la Web Audio API estándar del navegador para generar ondas binaurales:
+                    </div>
+                    <ul class="benefits-list">
+                        <li>No accede a tu micrófono</li>
+                        <li>No accede a tu cámara</li>
+                        <li>No registra audio</li>
+                        <li>Solo genera sonidos que tú escuchas</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>4. Donaciones (PayPal)</h4>
+                    <div class="science-text">
+                        Cuando haces una donación a través de PayPal:
+                    </div>
+                    <ul class="benefits-list">
+                        <li>Eres redirigido a PayPal.com (sitio seguro de PayPal)</li>
+                        <li>PayPal procesa tu pago de forma segura</li>
+                        <li>Neuro Studio NO ve tus datos de tarjeta</li>
+                        <li>PayPal maneja tu privacidad bajo sus propias políticas</li>
+                        <li>Las donaciones son voluntarias</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>5. Cumplimiento GDPR</h4>
+                    <div class="science-text">
+                        Neuro Studio cumple con el Reglamento General de Protección de Datos (GDPR) de la UE:
+                    </div>
+                    <ul class="benefits-list">
+                        <li>✓ No usamos datos personales</li>
+                        <li>✓ No necesitamos consentimiento de cookies (no usamos cookies de rastreo)</li>
+                        <li>✓ Los datos locales están bajo tu control</li>
+                        <li>✓ Puedes solicitar eliminación total de datos locales</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>6. Cambios en esta Política</h4>
+                    <div class="science-text">
+                        Esta política puede actualizarse ocasionalmente. Si hay cambios significativos, serán notificados en la página. Tu continuidad en el uso implica aceptación de los cambios.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <h2>⚖️ Términos de Servicio</h2>
+                
+                <div class="science-section">
+                    <h4>1. Descargo de Responsabilidad Médica</h4>
+                    <div class="science-text">
+                        <strong>IMPORTANTE:</strong> Neuro Studio es una herramienta de bienestar, NO un tratamiento médico.
+                    </div>
+                    <ul class="cautions-list">
+                        <li>No reemplaza consulta profesional de médicos o psicólogos</li>
+                        <li>No diagnostica, trata ni cura enfermedades</li>
+                        <li>Los resultados varían según cada persona</li>
+                        <li>Consulta a un profesional de salud antes de usar</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>2. Contraindicaciones - NO USAR SI:</h4>
+                    <ul class="cautions-list">
+                        <li>Tienes epilepsia o antecedentes de convulsiones</li>
+                        <li>Tienes arritmias cardíacas o problemas cardíacos</li>
+                        <li>Tienes implantes cocleares o audífonos electrónicos</li>
+                        <li>Tienes trastornos neurológicos sin aprobación médica</li>
+                        <li>Estás embarazada (sin consultar a tu médico)</li>
+                        <li>Tienes pérdida auditiva severa unilateral</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>3. Efectos Secundarios Posibles</h4>
+                    <div class="science-text">
+                        Algunos usuarios pueden experimentar:
+                    </div>
+                    <ul class="cautions-list">
+                        <li>Dolores de cabeza leves</li>
+                        <li>Mareos o desorientación</li>
+                        <li>Somnolencia excesiva</li>
+                        <li>Molestia en los oídos</li>
+                    </ul>
+                    <div class="science-text" style="margin-top: 8px;">
+                        <strong>Si experimentas cualquiera de estos síntomas, detén inmediatamente y consulta a un médico.</strong>
+                    </div>
+                </div>
+
+                <div class="science-section">
+                    <h4>4. Uso Responsable</h4>
+                    <div class="science-text">
+                        Al usar Neuro Studio, aceptas:
+                    </div>
+                    <ul class="benefits-list">
+                        <li>No usarás mientras conduces u operas maquinaria</li>
+                        <li>Usarás audífonos de buena calidad estéreo</li>
+                        <li>Mantendrás un volumen seguro (máx 85dB)</li>
+                        <li>No excederás 2 horas de uso diario sin descanso</li>
+                        <li>Eres responsable de tu propia seguridad</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>5. Limitación de Responsabilidad</h4>
+                    <div class="science-text">
+                        <strong>Neuro Studio se proporciona "TAL CUAL".</strong> No somos responsables por:
+                    </div>
+                    <ul class="cautions-list">
+                        <li>Daños o lesiones derivados del uso</li>
+                        <li>Resultados que no cumplan tus expectativas</li>
+                        <li>Interrupciones del servicio</li>
+                        <li>Pérdida de datos locales</li>
+                        <li>Incompatibilidad con tu navegador o dispositivo</li>
+                    </ul>
+                </div>
+
+                <div class="science-section">
+                    <h4>6. Propiedad Intelectual</h4>
+                    <div class="science-text">
+                        Neuro Studio es código abierto y puede ser usado libremente con fines personales y educativos. Para uso comercial, contacta al desarrollador.
+                    </div>
+                </div>
+
+                <div class="science-section">
+                    <h4>7. Cambios en los Términos</h4>
+                    <div class="science-text">
+                        Estos términos pueden actualizarse en cualquier momento. Tu continuidad en el uso implica aceptación de los cambios.
+                    </div>
+                </div>
+
+                <div class="science-section">
+                    <h4>8. Contacto</h4>
+                    <div class="science-text">
+                        Para preguntas sobre Privacidad o Términos, contacta a través de:
+                    </div>
+                    <ul class="benefits-list">
+                        <li>PayPal.me/geraldsanchez118 (mensaje en la donación)</li>
+                        <li>GitHub (si está publicado el código)</li>
+                        <li>Email (si lo proporcionas en el sitio)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+            <div class="card">
+                <h2>⚙️ Configuración</h2>
+                
+                <div class="settings-group">
+                    <h3>Notificaciones</h3>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="notifyEnd" checked>
+                        <label for="notifyEnd">Notificar al finalizar sesión</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="notifyMidway">
+                        <label for="notifyMidway">Notificar a mitad de sesión</label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Desvanecimiento</h3>
+                    <div class="control-group">
+                        <span class="control-label">Desvanecer al Iniciar (segundos)</span>
+                        <input type="number" id="fadeInSetting" min="0" max="30" value="5">
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Desvanecer al Finalizar (segundos)</span>
+                        <input type="number" id="fadeOutSetting" min="0" max="30" value="5">
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Comportamiento</h3>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="autoSaveSession" checked>
+                        <label for="autoSaveSession">Guardar sesiones automáticamente</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="loopSession">
+                        <label for="loopSession">Repetir sesión indefinidamente</label>
+                    </div>
+                </div>
+
+                <button id="saveSettingsBtn" class="action-btn" style="width: 100%; background: linear-gradient(135deg, #00ff88, #00aaff); border-color: #00ff88; color: #000; margin-top: 12px;">✓ Guardar Configuración</button>
+            </div>
+        </div>
+
+        <div class="description">
+            <strong>📚 Referencias Científicas</strong><br>
+            Este estimulador se basa en investigación neurocientífica peer-reviewed. Para más información sobre efectos de ondas binaurales, consulta estudios en PubMed, ResearchGate o publicaciones de neurocencia cognitiva. Recomendamos audífonos estéreo de buena calidad para experiencia óptima.
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>Descargo de Responsabilidad:</strong> Neuro Studio es una herramienta de bienestar, NO un tratamiento médico. No reemplaza consulta profesional. No usar si tienes epilepsia, arritmias cardíacas o condiciones neurológicas sin aprobación médica. Consulta a un profesional de salud antes de usar.
+        </div>
+    </div>
+
+    <div id="donateModal" class="donate-modal">
+        <div class="donate-content">
+            <h2>❤️ Apoya Neuro Studio</h2>
+            <p>Este proyecto es de código abierto y gratuito. Si te ha sido útil, considera hacer una donación para mantener su desarrollo, mejorar las funcionalidades y asegurar su continuidad.</p>
+            
+            <div class="donate-buttons" style="grid-template-columns: 1fr;">
+                <div class="donate-option" onclick="openDonate('paypal')" style="padding: 24px; background: linear-gradient(135deg, rgba(0, 170, 255, 0.2), rgba(0, 255, 136, 0.1)); border-color: rgba(0, 170, 255, 0.5);">
+                    <div class="donate-icon" style="font-size: 32px;">🅿️</div>
+                    <div class="donate-name" style="font-size: 16px;">Donar con PayPal</div>
+                    <div style="font-size: 12px; color: #888; margin-top: 8px;">Seguro y rápido</div>
+                </div>
+            </div>
+
+            <p style="text-align: center; font-size: 12px; color: #666; margin: 16px 0;">
+                Tu privacidad es importante. Las donaciones son procesadas por PayPal de forma segura.
+            </p>
+
+            <button class="close-donate" onclick="closeDonateModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const waveData = [
+            {
+                id: 'delta',
+                name: 'Delta',
+                range: '0.5-4 Hz',
+                description: 'Sueño profundo, reparación celular y descanso total.',
+                baseFreq: 440,
+                binauralDiff: 2,
+                category: 'Sueño Profundo'
+            },
+            {
+                id: 'theta',
+                name: 'Theta',
+                range: '4-8 Hz',
+                description: 'Relajación profunda, meditación y creatividad.',
+                baseFreq: 440,
+                binauralDiff: 6,
+                category: 'Meditación'
+            },
+            {
+                id: 'alpha',
+                name: 'Alfa',
+                range: '8-13 Hz',
+                description: 'Calma enfocada y estado consciente-subconsciente.',
+                baseFreq: 440,
+                binauralDiff: 10,
+                category: 'Calma Enfocada'
+            },
+            {
+                id: 'beta',
+                name: 'Beta',
+                range: '13-32 Hz',
+                description: 'Pensamiento lógico, concentración y resolución de problemas.',
+                baseFreq: 440,
+                binauralDiff: 14,
+                category: 'Enfoque'
+            },
+            {
+                id: 'gamma',
+                name: 'Gamma',
+                range: '32-100 Hz',
+                description: 'Máximo rendimiento cognitivo e intuición extrema.',
+                baseFreq: 440,
+                binauralDiff: 40,
+                category: 'Alto Rendimiento'
+            }
+        ];
+
+        const soundLibrary = [
+            { id: 'rain', name: 'Lluvia', icon: '💧', frequency: 50, emoji: '🌧️' },
+            { id: 'ocean', name: 'Océano', icon: '🌊', frequency: 80, emoji: '🌊' },
+            { id: 'forest', name: 'Bosque', icon: '🌲', frequency: 60, emoji: '🌲' },
+            { id: 'meditation', name: 'Cuencos', icon: '🔊', frequency: 120, emoji: '🔔' },
+            { id: 'creek', name: 'Arroyo', icon: '💦', frequency: 75, emoji: '💧' }
+        ];
+
+        const faqData = [
+            {
+                q: "¿Por qué necesito audífonos estéreo?",
+                a: "Las ondas binaurales requieren que cada oído reciba una frecuencia diferente simultáneamente. Los audífonos estéreo aseguran que la onda izquierda vaya al oído izquierdo y la derecha al derecho. Los monoaurales NO funcionarán."
+            },
+            {
+                q: "¿Cuánto tiempo tarda en funcionar?",
+                a: "Los estudios muestran efectos detectables entre 5-30 minutos, pero la mayoría de personas experimentan el efecto completo después de 15-20 minutos. Para resultados óptimos, usa sesiones de 20-45 minutos."
+            },
+            {
+                q: "¿Es seguro usar diariamente?",
+                a: "Para la mayoría de personas sanas, sí. Sin embargo, evita usar más de 1-2 horas diarias. Si experimentas dolores de cabeza, mareos o malestar, detén inmediatamente y consulta un médico."
+            },
+            {
+                q: "¿Funciona si tengo pérdida auditiva?",
+                a: "Depende del tipo y grado de pérdida. Las ondas binaurales requieren audición en ambos oídos. Con pérdida unilateral severa, el efecto se reduce significativamente. Consulta a un audiólogo."
+            },
+            {
+                q: "¿Puedo usarlo mientras trabajo?",
+                a: "Sí, especialmente con ondas Beta (enfoque). Muchos usuarios reportan mejor concentración. Sin embargo, evita tareas que requieran atención crítica (conducir, cirugía) durante las primeras sesiones."
+            },
+            {
+                q: "¿Cuál es la diferencia entre frecuencias?",
+                a: "Cada rango afecta el cerebro de forma diferente. Delta induce sueño, Theta medita, Alfa relaja, Beta enfoca, Gamma maximiza rendimiento. Elige según tu objetivo."
+            }
+        ];
+
+        let audioCtx = null;
+        let oscillators = [];
+        let gains = [];
+        let panners = [];
+        let isPlaying = false;
+        let selectedWave = null;
+        let soundOscillators = [];
+        let soundGains = [];
+        let selectedSound = null;
+        let timerInterval = null;
+        let timeRemaining = 20 * 60;
+        let sessionStartTime = null;
+        let visualizerAnimationId = null;
+
+        const playBtn = document.getElementById('playBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const freqLeftSlider = document.getElementById('freqLeftSlider');
+        const binauralDiffSlider = document.getElementById('binauralDiffSlider');
+        const statusEl = document.getElementById('status');
+        const soundVolumeSlider = document.getElementById('soundVolumeSlider');
+        const timerInput = document.getElementById('timerInput');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const canvas = document.getElementById('waveVisualizer');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            const tabContent = document.getElementById(tabName);
+            if (tabContent) {
+                tabContent.classList.add('active');
+            }
+            
+            // Marcar el botón correcto como activo
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent.includes(tabName === 'main' ? 'Reproductor' : 
+                    tabName === 'sounds' ? 'Sonidos' : 
+                    tabName === 'sessions' ? 'Sesiones' : 
+                    tabName === 'science' ? 'Ciencia' : 
+                    tabName === 'settings' ? 'Configuración' : 
+                    tabName === 'legal' ? 'Privacidad' : '')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function buildUI() {
+            const waveGrid = document.getElementById('waveGrid');
+            waveData.forEach(wave => {
+                const el = document.createElement('div');
+                el.className = 'wave-info';
+                el.innerHTML = `
+                    <div class="wave-name">${wave.name}</div>
+                    <div class="wave-range">${wave.range}</div>
+                    <div class="wave-desc">${wave.description}</div>
+                `;
+                el.addEventListener('click', () => selectWave(wave));
+                waveGrid.appendChild(el);
+            });
+
+            const presetsContainer = document.getElementById('presetsContainer');
+            waveData.forEach(wave => {
+                const btn = document.createElement('button');
+                btn.className = 'preset-btn';
+                btn.innerHTML = `
+                    <span>${wave.category}</span>
+                    <span class="preset-freq">${wave.binauralDiff} Hz</span>
+                `;
+                btn.addEventListener('click', () => selectWave(wave));
+                presetsContainer.appendChild(btn);
+            });
+
+            const soundGridEl = document.getElementById('soundLibrary');
+            soundLibrary.forEach(sound => {
+                const btn = document.createElement('button');
+                btn.className = 'sound-btn';
+                btn.innerHTML = `
+                    <span class="sound-icon">${sound.icon}</span>
+                    <span class="sound-name">${sound.name}</span>
+                `;
+                btn.addEventListener('click', () => selectSound(sound));
+                soundGridEl.appendChild(btn);
+            });
+
+            const faqContainer = document.getElementById('faqContainer');
+            faqData.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'faq-item';
+                el.innerHTML = `
+                    <div class="faq-question">${item.q}</div>
+                    <div class="faq-answer">${item.a}</div>
+                `;
+                el.addEventListener('click', () => el.classList.toggle('open'));
+                faqContainer.appendChild(el);
+            });
+        }
+
+        function selectWave(wave) {
+            selectedWave = wave;
+            freqLeftSlider.value = wave.baseFreq;
+            binauralDiffSlider.value = wave.binauralDiff;
+            document.getElementById('freqLeftValue').textContent = wave.baseFreq;
+            document.getElementById('binauralDiffValue').textContent = wave.binauralDiff;
+            updateWaveUI();
+            updateFrequencies();
+        }
+
+        function updateWaveUI() {
+            document.querySelectorAll('.wave-info').forEach((el, i) => {
+                el.classList.toggle('selected', waveData[i] === selectedWave);
+            });
+            document.querySelectorAll('.preset-btn').forEach((el, i) => {
+                el.classList.toggle('active', waveData[i] === selectedWave);
+            });
+        }
+
+        function selectSound(sound) {
+            if (selectedSound && selectedSound.id === sound.id) {
+                stopSound();
+                selectedSound = null;
+                updateSoundUI();
+                return;
+            }
+            if (selectedSound) {
+                stopSound();
+            }
+            selectedSound = sound;
+            playSound(sound);
+            updateSoundUI();
+        }
+
+        function updateSoundUI() {
+            document.querySelectorAll('.sound-btn').forEach((el, i) => {
+                el.classList.toggle('active', soundLibrary[i] === selectedSound);
+            });
+        }
+
+        function playSound(sound) {
+            if (!audioCtx) {
+                initAudioContext();
+            }
+
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            const noiseSource = audioCtx.createBufferSource();
+            noiseSource.buffer = noiseBuffer;
+            noiseSource.loop = true;
+
+            const filter1 = audioCtx.createBiquadFilter();
+            const filter2 = audioCtx.createBiquadFilter();
+            const gainNode = audioCtx.createGain();
+
+            const soundVolume = parseFloat(soundVolumeSlider.value) / 100;
+
+            switch(sound.id) {
+                case 'rain':
+                    filter1.type = 'highpass';
+                    filter1.frequency.setValueAtTime(2000, audioCtx.currentTime);
+                    filter2.type = 'lowpass';
+                    filter2.frequency.setValueAtTime(8000, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.3, audioCtx.currentTime);
+                    break;
+                case 'ocean':
+                    filter1.type = 'lowpass';
+                    filter1.frequency.setValueAtTime(1500, audioCtx.currentTime);
+                    filter2.type = 'highpass';
+                    filter2.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.25, audioCtx.currentTime);
+                    break;
+                case 'forest':
+                    filter1.type = 'highpass';
+                    filter1.frequency.setValueAtTime(1000, audioCtx.currentTime);
+                    filter2.type = 'lowpass';
+                    filter2.frequency.setValueAtTime(5000, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.2, audioCtx.currentTime);
+                    break;
+                case 'wind':
+                    filter1.type = 'highpass';
+                    filter1.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    filter2.type = 'lowpass';
+                    filter2.frequency.setValueAtTime(6000, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.25, audioCtx.currentTime);
+                    break;
+                case 'fire':
+                    filter1.type = 'highpass';
+                    filter1.frequency.setValueAtTime(500, audioCtx.currentTime);
+                    filter2.type = 'lowpass';
+                    filter2.frequency.setValueAtTime(3000, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.3, audioCtx.currentTime);
+                    break;
+                case 'creek':
+                    filter1.type = 'bandpass';
+                    filter1.frequency.setValueAtTime(2000, audioCtx.currentTime);
+                    filter1.Q.setValueAtTime(0.5, audioCtx.currentTime);
+                    filter2.type = 'lowpass';
+                    filter2.frequency.setValueAtTime(7000, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.28, audioCtx.currentTime);
+                    break;
+                case 'birds':
+                    filter1.type = 'highpass';
+                    filter1.frequency.setValueAtTime(3000, audioCtx.currentTime);
+                    filter2.type = 'lowpass';
+                    filter2.frequency.setValueAtTime(12000, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(soundVolume * 0.2, audioCtx.currentTime);
+                    break;
+                case 'meditation':
+                    const osc1 = audioCtx.createOscillator();
+                    const osc2 = audioCtx.createOscillator();
+                    const osc3 = audioCtx.createOscillator();
+                    osc1.type = 'sine';
+                    osc2.type = 'sine';
+                    osc3.type = 'sine';
+                    osc1.frequency.setValueAtTime(340, audioCtx.currentTime);
+                    osc2.frequency.setValueAtTime(520, audioCtx.currentTime);
+                    osc3.frequency.setValueAtTime(760, audioCtx.currentTime);
+                    const medGain1 = audioCtx.createGain();
+                    const medGain2 = audioCtx.createGain();
+                    const medGain3 = audioCtx.createGain();
+                    medGain1.gain.setValueAtTime(soundVolume * 0.15, audioCtx.currentTime);
+                    medGain2.gain.setValueAtTime(soundVolume * 0.1, audioCtx.currentTime);
+                    medGain3.gain.setValueAtTime(soundVolume * 0.08, audioCtx.currentTime);
+                    osc1.connect(medGain1).connect(audioCtx.destination);
+                    osc2.connect(medGain2).connect(audioCtx.destination);
+                    osc3.connect(medGain3).connect(audioCtx.destination);
+                    osc1.start();
+                    osc2.start();
+                    osc3.start();
+                    soundOscillators = [osc1, osc2, osc3];
+                    soundGains = [medGain1, medGain2, medGain3];
+                    return;
+                default:
+                    gainNode.gain.setValueAtTime(soundVolume * 0.25, audioCtx.currentTime);
+            }
+
+            noiseSource.connect(filter1);
+            filter1.connect(filter2);
+            filter2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            noiseSource.start();
+
+            soundOscillators = [noiseSource];
+            soundGains = [gainNode, filter1, filter2];
+        }
+
+        function stopSound() {
+            if (soundOscillators.length > 0) {
+                soundOscillators.forEach(source => {
+                    try {
+                        source.stop(audioCtx.currentTime);
+                    } catch(e) {}
+                });
+            }
+            soundOscillators = [];
+            soundGains = [];
+        }
+
+        function updateSoundVolume() {
+            if (soundGains.length > 0 && selectedSound) {
+                const soundVolume = parseFloat(soundVolumeSlider.value) / 100;
+                if (selectedSound.id === 'meditation') {
+                    soundGains[0].gain.setValueAtTime(soundVolume * 0.15, audioCtx.currentTime);
+                    soundGains[1].gain.setValueAtTime(soundVolume * 0.1, audioCtx.currentTime);
+                    soundGains[2].gain.setValueAtTime(soundVolume * 0.08, audioCtx.currentTime);
+                } else {
+                    soundGains[0].gain.setValueAtTime(soundVolume * 0.3, audioCtx.currentTime);
+                }
+            }
+        }
+
+        volumeSlider.addEventListener('input', (e) => {
+            document.getElementById('volumeValue').textContent = e.target.value;
+            updateVolume();
+        });
+
+        freqLeftSlider.addEventListener('input', (e) => {
+            document.getElementById('freqLeftValue').textContent = e.target.value;
+            updateFrequencies();
+        });
+
+        binauralDiffSlider.addEventListener('input', (e) => {
+            document.getElementById('binauralDiffValue').textContent = e.target.value.substring(0, 5);
+            updateFrequencies();
+        });
+
+        soundVolumeSlider.addEventListener('input', (e) => {
+            document.getElementById('soundVolumeValue').textContent = e.target.value;
+            updateSoundVolume();
+        });
+
+        timerInput.addEventListener('change', (e) => {
+            const minutes = parseInt(e.target.value) || 20;
+            timeRemaining = minutes * 60;
+            updateTimerDisplay();
+        });
+
+        function initAudioContext() {
+            if (audioCtx) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (err) {
+                alert('Tu navegador no soporta Web Audio API');
+                console.error('Audio error:', err);
+            }
+        }
+
+        function createOscillators() {
+            if (!audioCtx) return;
+
+            const freqLeft = parseFloat(freqLeftSlider.value);
+            const binauralDiff = parseFloat(binauralDiffSlider.value);
+            const freqRight = freqLeft + binauralDiff;
+
+            const oscL = audioCtx.createOscillator();
+            oscL.type = 'sine';
+            oscL.frequency.setValueAtTime(freqLeft, audioCtx.currentTime);
+
+            const oscR = audioCtx.createOscillator();
+            oscR.type = 'sine';
+            oscR.frequency.setValueAtTime(freqRight, audioCtx.currentTime);
+
+            const gainL = audioCtx.createGain();
+            const gainR = audioCtx.createGain();
+            updateGainValues(gainL, gainR);
+
+            const pannerL = audioCtx.createStereoPanner();
+            const pannerR = audioCtx.createStereoPanner();
+            pannerL.pan.setValueAtTime(-1, audioCtx.currentTime);
+            pannerR.pan.setValueAtTime(1, audioCtx.currentTime);
+
+            oscL.connect(gainL).connect(pannerL).connect(audioCtx.destination);
+            oscR.connect(gainR).connect(pannerR).connect(audioCtx.destination);
+
+            oscillators = [oscL, oscR];
+            gains = [gainL, gainR];
+            panners = [pannerL, pannerR];
+
+            oscL.start();
+            oscR.start();
+        }
+
+        function updateGainValues(gainL, gainR) {
+            const volume = parseFloat(volumeSlider.value) / 100;
+            const safeVolume = volume * 0.15;
+            gainL.gain.setValueAtTime(safeVolume, audioCtx.currentTime);
+            gainR.gain.setValueAtTime(safeVolume, audioCtx.currentTime);
+        }
+
+        function updateVolume() {
+            if (isPlaying && gains.length > 0) {
+                updateGainValues(gains[0], gains[1]);
+            }
+        }
+
+        function updateFrequencies() {
+            if (isPlaying && oscillators.length > 0) {
+                const freqLeft = parseFloat(freqLeftSlider.value);
+                const binauralDiff = parseFloat(binauralDiffSlider.value);
+                const freqRight = freqLeft + binauralDiff;
+
+                oscillators[0].frequency.setValueAtTime(freqLeft, audioCtx.currentTime);
+                oscillators[1].frequency.setValueAtTime(freqRight, audioCtx.currentTime);
+            }
+        }
+
+        function stopAudio() {
+            if (oscillators.length > 0) {
+                oscillators.forEach(osc => {
+                    osc.stop(audioCtx.currentTime);
+                });
+                oscillators = [];
+                gains = [];
+                panners = [];
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timeDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            sessionStartTime = Date.now();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    stopAudio();
+                    stopSound();
+                    isPlaying = false;
+                    saveSession();
+                    playBtn.textContent = '▶ Iniciar';
+                    statusEl.innerHTML = '<span class="indicator"></span> Sesión completada';
+                    statusEl.classList.remove('active');
+                    if (document.getElementById('notifyEnd').checked) {
+                        alert('¡Sesión completada!');
+                    }
+                }
+            }, 1000);
+        }
+
+        function saveSession() {
+            if (!document.getElementById('autoSaveSession').checked) return;
+            
+            const duration = Math.floor((Date.now() - sessionStartTime) / 1000 / 60);
+            const waveName = selectedWave ? selectedWave.category : 'Personalizado';
+            
+            let sessions = JSON.parse(localStorage.getItem('sessions') || '[]');
+            sessions.push({
+                date: new Date().toLocaleString(),
+                wave: waveName,
+                duration: duration,
+                frequency: `${freqLeftSlider.value}Hz + ${binauralDiffSlider.value}Hz`
+            });
+            
+            localStorage.setItem('sessions', JSON.stringify(sessions));
+            loadSessions();
+        }
+
+        function loadSessions() {
+            const sessions = JSON.parse(localStorage.getItem('sessions') || '[]');
+            const list = document.getElementById('sessionsList');
+            
+            if (sessions.length === 0) {
+                list.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No hay sesiones registradas aún</p>';
+                document.getElementById('sessionsCount').textContent = '0';
+                document.getElementById('totalHours').textContent = '0';
+                return;
+            }
+
+            list.innerHTML = sessions.reverse().map((s, i) => `
+                <div class="session-item">
+                    <div class="session-info">
+                        <div class="session-name">${s.wave}</div>
+                        <div class="session-time">${s.date} • ${s.frequency}</div>
+                    </div>
+                    <div class="session-duration">${s.duration}min</div>
+                    <button class="delete-btn" onclick="deleteSession(${sessions.length - 1 - i})">Eliminar</button>
+                </div>
+            `).join('');
+
+            const totalMinutes = sessions.reduce((sum, s) => sum + s.duration, 0);
+            document.getElementById('sessionsCount').textContent = sessions.length;
+            document.getElementById('totalHours').textContent = (totalMinutes / 60).toFixed(1);
+        }
+
+        function deleteSession(index) {
+            let sessions = JSON.parse(localStorage.getItem('sessions') || '[]');
+            sessions.splice(index, 1);
+            localStorage.setItem('sessions', JSON.stringify(sessions));
+            loadSessions();
+        }
+
+        let visualizerTime = 0;
+
+        function drawVisualizer() {
+            if (!ctx) return;
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            visualizerTime += 0.02;
+
+            const binauralDiff = parseFloat(binauralDiffSlider.value);
+
+            // Seleccionar visualizador según onda
+            if (selectedWave) {
+                switch(selectedWave.id) {
+                    case 'delta':
+                        drawMandala(binauralDiff);
+                        break;
+                    case 'theta':
+                        drawHeartbeat(binauralDiff);
+                        break;
+                    case 'alpha':
+                        drawDualOscillator(binauralDiff);
+                        break;
+                    case 'beta':
+                        drawGalaxy(binauralDiff);
+                        break;
+                    case 'gamma':
+                        draw3DVisualizer(binauralDiff);
+                        break;
+                    default:
+                        drawMandala(binauralDiff);
+                }
+            } else {
+                drawMandala(binauralDiff);
+            }
+
+            ctx.fillStyle = '#00aaff';
+            ctx.font = '12px monospace';
+            ctx.fillText(`${binauralDiff.toFixed(1)} Hz`, 10, 20);
+
+            if (isPlaying) {
+                visualizerAnimationId = requestAnimationFrame(drawVisualizer);
+            }
+        }
+
+        function drawMandala(freq) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(canvas.width, canvas.height) / 4;
+            const petals = Math.floor(freq / 2) || 6;
+
+            for (let p = 0; p < petals; p++) {
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate((p / petals) * Math.PI * 2);
+                
+                ctx.strokeStyle = `hsla(${(p * 60) % 360}, 100%, 50%, 0.8)`;
+                ctx.lineWidth = 2;
+                
+                ctx.beginPath();
+                for (let i = 0; i < 100; i++) {
+                    const angle = (i / 100) * Math.PI * 2;
+                    const r = radius * (0.5 + 0.5 * Math.sin(visualizerTime * (freq / 10) + i / 10));
+                    const x = Math.cos(angle) * r;
+                    const y = Math.sin(angle) * r;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = 'rgba(0, 255, 136, 0.3)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius / 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Representación del sonido: Lluvia
+            if (selectedSound && selectedSound.id === 'rain') {
+                drawRainRepresentation(centerX, centerY);
+            }
+        }
+
+        function drawRainRepresentation(centerX, centerY) {
+            ctx.fillStyle = 'rgba(0, 150, 255, 0.4)';
+            for (let i = 0; i < 20; i++) {
+                const x = centerX + (Math.random() - 0.5) * 200;
+                const y = centerY + (Math.random() - 0.5) * 200 + (visualizerTime * 50) % 100;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawHeartbeat(freq) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Mostrar visualización según sonido seleccionado
+            if (selectedSound) {
+                switch(selectedSound.id) {
+                    case 'ocean':
+                        drawOceanRepresentation(centerX, centerY, freq);
+                        break;
+                    case 'meditation':
+                        drawBowlRepresentation(centerX, centerY, freq);
+                        break;
+                    default:
+                        drawDefaultHeartbeat(centerX, centerY, freq);
+                }
+            } else {
+                drawDefaultHeartbeat(centerX, centerY, freq);
+            }
+        }
+
+        function drawDefaultHeartbeat(centerX, centerY, freq) {
+            const heartSize = 80;
+            const pulse = Math.sin(visualizerTime * (freq / 5)) * 0.3 + 0.7;
+
+            ctx.fillStyle = `rgba(255, 0, 0, ${0.6 + pulse * 0.4})`;
+            drawHeart(centerX, centerY, heartSize * pulse);
+
+            ctx.strokeStyle = `rgba(255, 0, 0, 0.8)`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i < canvas.width; i++) {
+                const y = centerY - Math.sin((i / canvas.width) * Math.PI * 4 + visualizerTime * freq) * 30;
+                if (i === 0) ctx.moveTo(i, y);
+                else ctx.lineTo(i, y);
+            }
+            ctx.stroke();
+
+            for (let w = 0; w < 3; w++) {
+                const waveRadius = (visualizerTime * 100 + w * 40) % 200;
+                ctx.strokeStyle = `rgba(255, 0, 0, ${0.6 - waveRadius / 200})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, waveRadius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawOceanRepresentation(centerX, centerY, freq) {
+            // Olas del océano
+            ctx.strokeStyle = 'rgba(0, 150, 255, 0.6)';
+            ctx.lineWidth = 3;
+            
+            for (let wave = 0; wave < 3; wave++) {
+                ctx.beginPath();
+                for (let x = 0; x < canvas.width; x++) {
+                    const y = centerY + wave * 30 + Math.sin((x / canvas.width) * Math.PI * 2 + visualizerTime * (freq / 10)) * 15;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            // Degradado de agua
+            const gradient = ctx.createLinearGradient(0, centerY, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(0, 150, 255, 0.1)');
+            gradient.addColorStop(1, 'rgba(0, 100, 200, 0.3)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, centerY, canvas.width, canvas.height - centerY);
+        }
+
+        function drawBowlRepresentation(centerX, centerY, freq) {
+            // Cuencos tibetanos - círculos concéntricos
+            ctx.strokeStyle = 'rgba(255, 200, 0, 0.8)';
+            
+            for (let circle = 0; circle < 5; circle++) {
+                const radius = 50 + circle * 20;
+                const scale = 1 + Math.sin(visualizerTime * (freq / 10) + circle) * 0.2;
+                
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius * scale, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Centro dorado
+            ctx.fillStyle = 'rgba(255, 200, 0, 0.4)';
+            const pulse = Math.sin(visualizerTime * (freq / 5)) * 30 + 40;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, pulse, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawDualOscillator(freq) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerY = canvas.height / 2;
+            const waveLength = canvas.width / 3;
+
+            // Mostrar visualización según sonido
+            if (selectedSound && selectedSound.id === 'creek') {
+                drawCreekRepresentation(centerY, waveLength, freq);
+            } else if (selectedSound && selectedSound.id === 'forest') {
+                drawForestRepresentation(freq);
+            } else {
+                drawDefaultDualOscillator(centerY, waveLength, freq);
+            }
+        }
+
+        function drawDefaultDualOscillator(centerY, waveLength, freq) {
+            // Onda izquierda (rojo)
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i < canvas.width; i++) {
+                const y = centerY / 2 + Math.sin((i / waveLength) * Math.PI * 2 + visualizerTime * (freq / 10)) * (centerY / 4);
+                if (i === 0) ctx.moveTo(i, y);
+                else ctx.lineTo(i, y);
+            }
+            ctx.stroke();
+
+            // Onda derecha (azul)
+            ctx.strokeStyle = '#00aaff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            const freqOffset = freq / 10;
+            for (let i = 0; i < canvas.width; i++) {
+                const y = (centerY * 3) / 2 + Math.sin((i / waveLength) * Math.PI * 2 + visualizerTime * (freq / 10 + freqOffset)) * (centerY / 4);
+                if (i === 0) ctx.moveTo(i, y);
+                else ctx.lineTo(i, y);
+            }
+            ctx.stroke();
+
+            // Etiquetas
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText('← Oído Izquierdo', 10, centerY / 2 - 20);
+            
+            ctx.fillStyle = '#00aaff';
+            ctx.fillText('Oído Derecho →', 10, (centerY * 3) / 2 + 20);
+        }
+
+        function drawForestRepresentation(freq) {
+            // Árboles del bosque
+            ctx.fillStyle = 'rgba(0, 150, 50, 0.3)';
+            for (let x = 0; x < canvas.width; x += 40) {
+                const treeHeight = 60 + Math.sin(visualizerTime * (freq / 15) + x) * 20;
+                const y = canvas.height / 2;
+                
+                // Tronco
+                ctx.fillStyle = 'rgba(139, 90, 43, 0.4)';
+                ctx.fillRect(x + 15, y, 10, 40);
+                
+                // Copa
+                ctx.fillStyle = `rgba(0, ${150 + Math.sin(visualizerTime + x) * 30}, 50, 0.5)`;
+                ctx.beginPath();
+                ctx.arc(x + 20, y - 20, treeHeight / 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawCreekRepresentation(centerY, waveLength, freq) {
+            // Flujo de agua - río/arroyo
+            ctx.strokeStyle = 'rgba(100, 180, 255, 0.7)';
+            ctx.lineWidth = 4;
+            
+            for (let stream = 0; stream < 3; stream++) {
+                ctx.beginPath();
+                for (let x = 0; x < canvas.width; x += 5) {
+                    const y = canvas.height / 3 + stream * 30 + Math.sin((x / 50) + visualizerTime * (freq / 8)) * 10;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            
+            // Burbujas
+            ctx.fillStyle = 'rgba(100, 180, 255, 0.4)';
+            for (let i = 0; i < 10; i++) {
+                const x = (Math.random() * canvas.width);
+                const y = canvas.height / 3 + Math.random() * 100;
+                ctx.beginPath();
+                ctx.arc(x, y, Math.random() * 5 + 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawGalaxy(freq) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const numParticles = Math.floor(freq * 3);
+
+            for (let i = 0; i < numParticles; i++) {
+                const angle = (i / numParticles) * Math.PI * 2 + visualizerTime * (freq / 20);
+                const distance = 50 + Math.sin(visualizerTime * (freq / 15) + i) * 60;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                const size = 2 + Math.sin(visualizerTime + i) * 1.5;
+
+                ctx.fillStyle = `hsla(${(i * 360 / numParticles) % 360}, 100%, 50%, 0.8)`;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = `hsla(${(i * 360 / numParticles) % 360}, 100%, 70%, 0.4)`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(x, y, size * 2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Centro brillante
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 30);
+            gradient.addColorStop(0, 'rgba(0, 255, 136, 0.6)');
+            gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(centerX - 30, centerY - 30, 60, 60);
+        }
+
+        function draw3DVisualizer(freq) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const size = Math.min(canvas.width, canvas.height) / 3;
+
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            
+            // Rotación 3D simulada
+            const rotX = visualizerTime * (freq / 15);
+            const rotY = visualizerTime * (freq / 20);
+            const rotZ = visualizerTime * (freq / 25);
+
+            // Dibujar cubo rotativo
+            const vertices = [
+                [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+                [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+            ];
+
+            const rotatedVertices = vertices.map(v => {
+                let [x, y, z] = v;
+                
+                // Rotación X
+                let y2 = y * Math.cos(rotX) - z * Math.sin(rotX);
+                let z2 = y * Math.sin(rotX) + z * Math.cos(rotX);
+                y = y2;
+                z = z2;
+                
+                // Rotación Y
+                let x2 = x * Math.cos(rotY) + z * Math.sin(rotY);
+                z2 = -x * Math.sin(rotY) + z * Math.cos(rotY);
+                x = x2;
+                z = z2;
+                
+                // Proyección perspectiva
+                const scale = 300 / (4 + z);
+                return [x * scale, y * scale, z];
+            });
+
+            // Aristas del cubo
+            const edges = [
+                [0,1], [1,2], [2,3], [3,0],
+                [4,5], [5,6], [6,7], [7,4],
+                [0,4], [1,5], [2,6], [3,7]
+            ];
+
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 2;
+            edges.forEach(([a, b]) => {
+                ctx.beginPath();
+                ctx.moveTo(rotatedVertices[a][0], rotatedVertices[a][1]);
+                ctx.lineTo(rotatedVertices[b][0], rotatedVertices[b][1]);
+                ctx.stroke();
+            });
+
+            // Vértices como puntos
+            rotatedVertices.forEach((v, i) => {
+                ctx.fillStyle = `hsla(${(i * 45) % 360}, 100%, 50%, 0.8)`;
+                ctx.beginPath();
+                ctx.arc(v[0], v[1], 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawHeart(x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size / 4);
+            ctx.bezierCurveTo(x - size / 2, y - size / 4, x - size, y + size / 2, x, y + size);
+            ctx.bezierCurveTo(x + size, y + size / 2, x + size / 2, y - size / 4, x, y + size / 4);
+            ctx.fill();
+        }
+
+        function toggleAudio() {
+            if (!isPlaying) {
+                initAudioContext();
+                if (!audioCtx) return;
+                createOscillators();
+                isPlaying = true;
+                playBtn.textContent = '⏸ Detener';
+                statusEl.innerHTML = '<span class="indicator"></span> En reproducción';
+                statusEl.classList.add('active');
+                startTimer();
+                drawVisualizer();
+            } else {
+                stopAudio();
+                stopSound();
+                isPlaying = false;
+                if (timerInterval) clearInterval(timerInterval);
+                playBtn.textContent = '▶ Iniciar';
+                statusEl.innerHTML = '<span class="indicator"></span> Pausado';
+                statusEl.classList.remove('active');
+                if (visualizerAnimationId) {
+                    cancelAnimationFrame(visualizerAnimationId);
+                }
+            }
+        }
+
+        function resetControls() {
+            if (isPlaying) {
+                toggleAudio();
+            }
+            if (selectedSound) {
+                stopSound();
+                selectedSound = null;
+            }
+            volumeSlider.value = 25;
+            soundVolumeSlider.value = 40;
+            selectedWave = null;
+            freqLeftSlider.value = 440;
+            binauralDiffSlider.value = 14;
+            timerInput.value = 20;
+            timeRemaining = 20 * 60;
+            document.getElementById('volumeValue').textContent = '25';
+            document.getElementById('soundVolumeValue').textContent = '40';
+            document.getElementById('freqLeftValue').textContent = '440';
+            document.getElementById('binauralDiffValue').textContent = '14';
+            updateTimerDisplay();
+            updateWaveUI();
+            updateSoundUI();
+        }
+
+        playBtn.addEventListener('click', toggleAudio);
+        resetBtn.addEventListener('click', resetControls);
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            if (confirm('¿Eliminar todo el historial de sesiones?')) {
+                localStorage.removeItem('sessions');
+                loadSessions();
+            }
+        });
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            localStorage.setItem('settings', JSON.stringify({
+                notifyEnd: document.getElementById('notifyEnd').checked,
+                notifyMidway: document.getElementById('notifyMidway').checked,
+                fadeIn: document.getElementById('fadeInSetting').value,
+                fadeOut: document.getElementById('fadeOutSetting').value,
+                autoSave: document.getElementById('autoSaveSession').checked,
+                loop: document.getElementById('loopSession').checked
+            }));
+            alert('Configuración guardada');
+        });
+
+        buildUI();
+        selectWave(waveData[3]);
+        updateTimerDisplay();
+        loadSessions();
+
+        // Sistema de Donaciones
+        const donateModal = document.getElementById('donateModal');
+
+        function openDonateModal() {
+            donateModal.classList.add('open');
+        }
+
+        function closeDonateModal() {
+            donateModal.classList.remove('open');
+        }
+
+        function openDonate(platform) {
+            // Solo PayPal activado
+            const paypalLink = 'https://www.paypal.me/geraldsanchez118';
+            
+            if (platform === 'paypal') {
+                window.open(paypalLink, '_blank');
+                closeDonateModal();
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        donateModal.addEventListener('click', (e) => {
+            if (e.target === donateModal) {
+                closeDonateModal();
+            }
+        });
+
+        // Tecla ESC para cerrar modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDonateModal();
+            }
+        });
+    </script>
+</body>
+</html>
